@@ -99,7 +99,8 @@ const PAGES = {
       <h3>Pihak yang memproses data</h3><ul>
         <li><b>Anthropic</b> (penyedia model AI): menerima soal dan esai untuk dinilai.</li>
         <li><b>Supabase</b> (basis data dan login) dan <b>Vercel</b> (hosting).</li>
-        <li><b>Google</b> (login), <b>Xendit</b>, <b>Midtrans</b>, <b>DANA</b> dan <b>PayPal</b> (pembayaran).</li></ul>
+        <li><b>Google</b> (login), <b>Xendit</b>, <b>Midtrans</b>, <b>DANA</b> dan <b>PayPal</b> (pembayaran).</li>
+        <li><b>Vercel Web Analytics</b> (statistik kunjungan anonim: halaman yang dibuka, negara, jenis perangkat; tanpa cookie dan tanpa data pribadi).</li></ul>
       <p>Kami tidak menjual data pribadi Anda.</p>
       <h3>Penyimpanan dan hak Anda</h3><p>Data disimpan selama akun Anda aktif. Anda dapat meminta salinan data, koreksi, atau penghapusan akun dan esai Anda dengan menghubungi ${reach(false)}. Kami memproses permintaan dalam 14 hari kerja.</p>`,
     en: `<h2>Privacy Policy</h2>
@@ -113,7 +114,8 @@ const PAGES = {
       <h3>Who processes data for us</h3><ul>
         <li><b>Anthropic</b> (AI model provider): receives questions and essays to mark them.</li>
         <li><b>Supabase</b> (database and sign-in) and <b>Vercel</b> (hosting).</li>
-        <li><b>Google</b> (sign-in), <b>Xendit</b>, <b>Midtrans</b>, <b>DANA</b> and <b>PayPal</b> (payments).</li></ul>
+        <li><b>Google</b> (sign-in), <b>Xendit</b>, <b>Midtrans</b>, <b>DANA</b> and <b>PayPal</b> (payments).</li>
+        <li><b>Vercel Web Analytics</b> (anonymous visit statistics: pages viewed, country, device type; no cookies and no personal data).</li></ul>
       <p>We do not sell your personal data.</p>
       <h3>Retention and your rights</h3><p>Data is kept while your account is active. You can request a copy, a correction, or deletion of your account and essays by contacting ${reach(true)}. We handle requests within 14 working days.</p>`,
   },
