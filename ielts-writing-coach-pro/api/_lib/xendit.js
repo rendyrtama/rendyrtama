@@ -7,7 +7,7 @@ import { creditOrder } from "./payments.js";
 
 export const XENDIT_EXPIRY_MINUTES = 15;
 const BASE = "https://api.xendit.co";
-export const xenditIsTest = () => String(process.env.XENDIT_SECRET_KEY || "").startsWith("xnd_development_");
+export const xenditIsTest = () => String(process.env.XENDIT_SECRET_KEY || "").trim().startsWith("xnd_development_");
 
 async function xendit(path, method = "GET", body) {
   const headers = { Authorization: "Basic " + Buffer.from(env("XENDIT_SECRET_KEY") + ":").toString("base64"), Accept: "application/json" };

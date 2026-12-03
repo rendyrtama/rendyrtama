@@ -18,14 +18,16 @@ async function midtrans(path, method = "GET", body) {
 
 /** Creates a QRIS charge. Returns {qrUrl, qrString, expiresAt}. */
 export async function midtransChargeQris(orderId, amountIdr) {
-  const { data } = await midtrans("/v2/charge", "POST", {
+  const { httpOk, data } = await midtrans("/v2/charge", "POST", {
     payment_type: "qris",
     transaction_details: { order_id: orderId, gross_amount: amountIdr },
     qris: { acquirer: "gopay" },
     custom_expiry: { expiry_duration: 15, unit: "minute" },
   });
   if (!["201", "200"].includes(String(data.status_code))) {
-    console.error("Midtrans charge failed", data);
+    // Says which kind of key reached which environment (never the key itself), to tell a key mix-up apart.
+    const key = env("MIDTRANS_SERVER_KEY");
+    console.error("Midtrans charge failed", data, { httpOk, environment: midtransBase().includes("sandbox") ? "sandbox" : "production", keyLooksLike: key.startsWith("SB-") ? "sandbox key (SB-…)" : key.startsWith("Mid-server-") ? "production key (Mid-server-…)" : "unrecognised key format", keyLength: key.length });
     throw new HttpError(502, "Couldn't create the QRIS payment. Try again in a moment.");
   }
   const qr = (data.actions || []).find(a => a.name === "generate-qr-code");
@@ -39,7 +41,7 @@ export const midtransStatus = orderId => midtrans(`/v2/${encodeURIComponent(orde
  *  set MIDTRANS_NOTIFICATION_KEY to the main key so the signature can be checked too. */
 export function midtransSignatureOk(n) {
   const got = String(n.signature_key || "");
-  const keys = [process.env.MIDTRANS_NOTIFICATION_KEY, process.env.MIDTRANS_SERVER_KEY].filter(Boolean);
+  const keys = [process.env.MIDTRANS_NOTIFICATION_KEY, process.env.MIDTRANS_SERVER_KEY].map(k => k?.trim()).filter(Boolean);
   return keys.some(key => {
     const expected = crypto.createHash("sha512").update(`${n.order_id}${n.status_code}${n.gross_amount}${key}`).digest("hex");
     return got.length === expected.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected));

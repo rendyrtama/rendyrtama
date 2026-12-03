@@ -2,7 +2,8 @@
 import { createClient } from "@supabase/supabase-js";
 
 export const env = (name, fallback) => {
-  const v = process.env[name];
+  // Trimmed: a key pasted into Vercel with a trailing space or line break would otherwise be rejected.
+  const v = process.env[name]?.trim();
   if (v === undefined || v === "") {
     if (fallback !== undefined) return fallback;
     throw new HttpError(500, `Server is missing the ${name} setting.`);
