@@ -16,21 +16,33 @@ async function midtrans(path, method = "GET", body) {
   return { httpOk: r.ok, data };
 }
 
-/** Creates a QRIS charge. Returns {qrUrl, qrString, expiresAt}. */
+/** Creates a QR payment. Returns {qrUrl, qrString, expiresAt}.
+ *  Midtrans has two ways to make it: payment_type "qris" (QRIS via GoPay as acquirer) and payment_type "gopay"
+ *  (the "GoPay Dynamic QRIS" product, whose QR is also QRIS). Accounts often have only one switched on, and the
+ *  other answers 402 "Payment channel is not activated". MIDTRANS_PAYMENT_TYPE = qris | gopay | auto (default):
+ *  auto tries qris and falls back to gopay on that 402 (a 402 creates no transaction, so the order id is reused). */
 export async function midtransChargeQris(orderId, amountIdr) {
-  const { httpOk, data } = await midtrans("/v2/charge", "POST", {
-    payment_type: "qris",
-    transaction_details: { order_id: orderId, gross_amount: amountIdr },
-    qris: { acquirer: "gopay" },
-    custom_expiry: { expiry_duration: 15, unit: "minute" },
-  });
+  const mode = env("MIDTRANS_PAYMENT_TYPE", "auto").toLowerCase();
+  const order = { transaction_details: { order_id: orderId, gross_amount: amountIdr }, custom_expiry: { expiry_duration: 15, unit: "minute" } };
+  const bodies = {
+    qris: { payment_type: "qris", qris: { acquirer: "gopay" }, ...order },
+    gopay: { payment_type: "gopay", gopay: { enable_callback: false }, ...order },
+  };
+  const tries = mode === "gopay" ? ["gopay"] : mode === "qris" ? ["qris"] : ["qris", "gopay"];
+  let httpOk, data;
+  for (const type of tries) {
+    ({ httpOk, data } = await midtrans("/v2/charge", "POST", bodies[type]));
+    if (["201", "200"].includes(String(data.status_code))) break;
+    if (String(data.status_code) !== "402") break;   // only "channel not activated" is worth trying the other type
+    console.warn(`Midtrans payment type ${type} not activated, trying the next one`, data.status_message);
+  }
   if (!["201", "200"].includes(String(data.status_code))) {
     // Says which kind of key reached which environment (never the key itself), to tell a key mix-up apart.
     const key = env("MIDTRANS_SERVER_KEY");
-    console.error("Midtrans charge failed", data, { httpOk, environment: midtransBase().includes("sandbox") ? "sandbox" : "production", keyLooksLike: key.startsWith("SB-") ? "sandbox key (SB-…)" : key.startsWith("Mid-server-") ? "production key (Mid-server-…)" : "unrecognised key format", keyLength: key.length });
+    console.error("Midtrans charge failed", data, { httpOk, tried: tries, environment: midtransBase().includes("sandbox") ? "sandbox" : "production", keyLooksLike: key.startsWith("SB-") ? "sandbox key (SB-…)" : key.startsWith("Mid-server-") ? "production key (Mid-server-…)" : "unrecognised key format", keyLength: key.length });
     throw new HttpError(502, "Couldn't create the QRIS payment. Try again in a moment.");
   }
-  const qr = (data.actions || []).find(a => a.name === "generate-qr-code");
+  const qr = (data.actions || []).find(a => a.name === "generate-qr-code" || a.name === "generate-qr-code-v2");
   return { qrUrl: qr?.url || null, qrString: data.qr_string || null, expiresAt: data.expiry_time || null };
 }
 
