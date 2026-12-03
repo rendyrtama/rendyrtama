@@ -3,7 +3,7 @@ import { handler, env } from "./_lib/server.js";
 import { xenditIsTest } from "./_lib/xendit.js";
 
 const QRIS = ["midtrans", "dana", "xendit"];
-const provider = () => QRIS.includes(process.env.QRIS_PROVIDER) ? process.env.QRIS_PROVIDER : "midtrans";
+const provider = () => { const p = process.env.QRIS_PROVIDER?.trim().toLowerCase(); return QRIS.includes(p) ? p : "midtrans"; };
 
 export default handler(["GET"], async () => ({
   supabaseUrl: env("SUPABASE_URL"),
@@ -11,5 +11,5 @@ export default handler(["GET"], async () => ({
   paypalClientId: process.env.PAYPAL_CLIENT_ID || null,
   // Which provider makes QRIS codes: QRIS_PROVIDER=xendit, dana or midtrans (default midtrans).
   qrisProvider: provider(),
-  qrisProduction: { midtrans: process.env.MIDTRANS_IS_PRODUCTION === "true", dana: process.env.DANA_ENV?.trim().toLowerCase() === "production", xendit: !!process.env.XENDIT_SECRET_KEY && !xenditIsTest() }[provider()],
+  qrisProduction: { midtrans: process.env.MIDTRANS_IS_PRODUCTION?.trim() === "true", dana: process.env.DANA_ENV?.trim().toLowerCase() === "production", xendit: !!process.env.XENDIT_SECRET_KEY?.trim() && !xenditIsTest() }[provider()],
 }));
