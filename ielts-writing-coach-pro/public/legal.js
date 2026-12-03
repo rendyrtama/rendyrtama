@@ -5,13 +5,13 @@ import { PACKAGES, FREE_TESTS, rupiah, esc } from "./core.js";
 export const COMPANY = {
   legalName: "PT Nara Digital Tama",
   brand: "Writing Coach",
-  address: "Jl. Tegojuran",
-  city: "Tulungagung, Jawa Timur, Indonesia",
+  address: "Dsn. Soireng RT 005/RW 001, Keboireng, Besuki",
+  city: "Kabupaten Tulungagung, Jawa Timur 66275, Indonesia",
   email: "support@writingcoach.id",
   whatsapp: "+62 812-3355-4732",
   hours: "Senin–Jumat, 09.00–17.00 WIB",
   hoursEn: "Monday–Friday, 09:00–17:00 WIB (UTC+7)",
-  updated: "26 November 2026",
+  updated: "3 Desember 2026",
 };
 
 export const LEGAL_PAGES = { contact: "Kontak", terms: "Syarat & Ketentuan", refund: "Kebijakan Refund", privacy: "Kebijakan Privasi" };
